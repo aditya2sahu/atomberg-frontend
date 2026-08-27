@@ -1,14 +1,29 @@
-# Serves the built frontend on http://localhost:3000
+# Build the image and run the container:
 #
-# Start the API first (docker compose up in the backend repo) — this container
-# serves static files only; the browser calls the API directly on :8002.
+#   docker compose up --build          -> http://localhost:3000
+#
+# It expects the API on http://localhost:8002 — start the backend first
+# (the backend repo has its own `docker compose up`, which serves that port).
+#
+# To build against a different API instead:
+#
+#   API_URL=https://your-api.example.com docker compose up --build
+#
+# Notes:
+#  - API_URL is a BUILD argument. Vite bakes the value into the bundle, so
+#    changing it always needs --build, never just a restart.
+#  - It is deliberately NOT called VITE_API_URL: Compose auto-loads .env for
+#    variable substitution, and .env already sets VITE_API_URL for `npm run dev`.
+#    Sharing the name would let the dev value silently override the default here.
 
 services:
   web:
     build:
       context: .
       args:
-        # The browser resolves this, not the container, so it is a host URL.
-        VITE_API_URL: http://localhost:8002
+        VITE_API_URL: ${API_URL:-http://localhost:8002}
+    image: atomberg-frontend:latest
+    container_name: atomberg-frontend
     ports:
-      - "3000:80"
+      - "${PORT:-3000}:80"
+    restart: unless-stopped
