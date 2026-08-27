@@ -1,0 +1,14 @@
+# Serves the built frontend on http://localhost:3000
+#
+# Start the API first (docker compose up in the backend repo) — this container
+# serves static files only; the browser calls the API directly on :8002.
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        # The browser resolves this, not the container, so it is a host URL.
+        VITE_API_URL: http://localhost:8002
+    ports:
+      - "3000:80"
