@@ -47,7 +47,7 @@ export function MachineCard({ machine }: { machine: MachineStatus }) {
 
         {machine.is_down ? (
           <Tile label="Downtime Reason">
-            <span className="font-headline-md text-headline-md text-error uppercase">
+            <span className="font-headline-md text-headline-md text-danger uppercase">
               {machine.downtime_reason ?? "Unknown"}
             </span>
             {machine.down_minutes != null && (

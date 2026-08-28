@@ -65,7 +65,7 @@ export default function AnalyticsPage() {
               : undefined
           }
           icon="warning"
-          tone="error"
+          tone="danger"
           loading={busy}
         />
         <StatCard

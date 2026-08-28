@@ -3,5 +3,5 @@ export const controlClass = (error?: string) =>
   `h-10 px-3 rounded border bg-surface text-on-surface text-body-md w-full
    outline-none transition-colors focus:ring-1
    ${error
-     ? "border-error focus:border-error focus:ring-error"
+     ? "border-danger focus:border-danger focus:ring-danger"
      : "border-outline-variant focus:border-primary focus:ring-primary"}`;

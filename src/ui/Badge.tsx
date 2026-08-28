@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { Icon } from "./Icon";
 
-export type BadgeTone = "neutral" | "info" | "success" | "warning" | "error";
+export type BadgeTone = "neutral" | "info" | "success" | "warning" | "danger";
 
 const TONES: Record<BadgeTone, string> = {
-  neutral: "bg-surface-variant text-on-surface-variant border border-outline-variant",
+  neutral: "bg-surface-container-highest text-on-surface-variant border border-outline-variant",
   info: "bg-surface-container-highest text-primary",
-  success: "bg-secondary-container text-on-secondary-container",
-  warning: "bg-tertiary-fixed text-on-tertiary-fixed-variant",
-  error: "bg-error-container text-on-error-container",
+  success: "bg-success/10 text-success",
+  warning: "bg-warning/25 text-on-warning",
+  danger: "bg-danger/10 text-danger",
 };
 
 interface BadgeProps {

@@ -87,7 +87,7 @@ export function DataTable<T>({
                 <td
                   colSpan={columns.length}
                   className={`py-10 text-center ${
-                    message.isError ? "text-error" : "text-on-surface-variant"
+                    message.isError ? "text-danger" : "text-on-surface-variant"
                   }`}
                 >
                   {message.text}

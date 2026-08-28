@@ -154,8 +154,8 @@ export function ImportCsvModal({
         {error && <Alert message={error.message} />}
 
         {rowErrors.length > 0 && (
-          <div className="rounded border border-error bg-error-container p-3">
-            <p className="font-label-sm text-label-sm text-on-error-container mb-2">
+          <div className="rounded border border-danger bg-danger/10 p-3">
+            <p className="font-label-sm text-label-sm text-danger mb-2">
               {rowErrors.length} row{rowErrors.length === 1 ? "" : "s"} rejected — the whole
               batch was rolled back, so nothing was imported.
             </p>
@@ -163,14 +163,14 @@ export function ImportCsvModal({
               {rowErrors.slice(0, 20).map((row) => (
                 <li
                   key={row.line}
-                  className="font-data-mono text-data-mono text-on-error-container"
+                  className="font-data-mono text-data-mono text-danger"
                 >
                   Line {row.line}: {row.message}
                 </li>
               ))}
             </ul>
             {rowErrors.length > 20 && (
-              <p className="font-label-sm text-label-sm text-on-error-container mt-2">
+              <p className="font-label-sm text-label-sm text-danger mt-2">
                 ...and {rowErrors.length - 20} more.
               </p>
             )}

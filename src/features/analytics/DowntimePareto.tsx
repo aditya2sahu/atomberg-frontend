@@ -3,7 +3,7 @@ import type { DowntimeReasonRow } from "./types";
 
 
 const TONE: Record<DowntimeReasonRow["category"], ProgressTone> = {
-  unplanned: "error",
+  unplanned: "danger",
   planned: "primary",
 };
 
@@ -34,7 +34,7 @@ export function DowntimePareto({ reasons, totalHours, loading }: Props) {
         <>
           {/* The single takeaway, stated in words before any bar is read. */}
           <p
-            className="bg-error-container text-on-error-container p-3 rounded-lg
+            className="bg-danger/10 text-danger p-3 rounded-lg
                        font-label-sm text-label-sm"
           >
             Top downtime reason: <strong>{worst.description}</strong> ({worst.hours}h across{" "}

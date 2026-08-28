@@ -85,7 +85,7 @@ function MachineCardSkeleton() {
 function LiveIndicator({ asOf, stale }: { asOf?: string; stale: boolean }) {
   if (stale) {
     return (
-      <span className="flex items-center gap-2 text-error font-headline-md text-headline-md">
+      <span className="flex items-center gap-2 text-danger font-headline-md text-headline-md">
         <Icon name="cloud_off" />
         Connection lost — data may be stale
       </span>
@@ -94,7 +94,7 @@ function LiveIndicator({ asOf, stale }: { asOf?: string; stale: boolean }) {
 
   return (
     <span className="flex items-center gap-2 text-on-surface-variant font-data-mono text-data-mono">
-      <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
+      <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
       Updated {asOf ? new Date(asOf).toLocaleTimeString() : "—"}
       <span className="text-outline">· every {FLOOR_POLL_MS / 1000}s</span>
     </span>

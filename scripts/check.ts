@@ -5,11 +5,19 @@
  * Run: npm run check
  */
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { AxiosError, AxiosHeaders } from "axios";
 import { parseApiError } from "../src/api/client";
+import { toList } from "../src/types/api";
 import { orderSchema } from "../src/features/orders/schema";
 import { PACE_STYLE, PACES, pacePercent } from "../src/features/floor/types";
-import { formatHours, formatNumber, formatPercent } from "../src/features/analytics/types";
+import {
+  formatHours,
+  formatNumber,
+  formatPercent,
+  utilisationTone,
+} from "../src/features/analytics/types";
 import { FACTORY_NOW, daysBefore, toISODate } from "../src/clock";
 import { parseCsv, chunk } from "../src/lib/csv";
 import { EMPTY_FILTERS } from "../src/features/orders/types";
@@ -127,6 +135,16 @@ assert.equal(formatNumber(null), "\u2014");
 assert.equal(formatNumber(124592), (124592).toLocaleString());
 assert.equal(formatHours(0), "0h");
 
+// The traffic light must actually reach yellow: red -> yellow -> green, with no
+// gap where a struggling machine still shows green.
+assert.equal(utilisationTone(0), "danger");
+assert.equal(utilisationTone(59.9), "danger");
+assert.equal(utilisationTone(60), "warning"); // boundary belongs to yellow
+assert.equal(utilisationTone(84.9), "warning");
+assert.equal(utilisationTone(85), "success"); // boundary belongs to green
+assert.equal(utilisationTone(100), "success");
+assert.equal(utilisationTone(null), "success"); // no reading is not a fault
+
 // --- clock ---------------------------------------------------------------
 // The frontend must agree with AtombergApp/clock.py, or "last 7 days" asks the
 // API for a window it did not compute against.
@@ -173,5 +191,109 @@ assert.deepEqual(parseCsv("a,b\n").rows, []); // header only
 
 assert.deepEqual(chunk([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);
 assert.deepEqual(chunk([], 10), []);
+
+// --- toList --------------------------------------------------------------
+// A trust boundary: useFetch stores the response body as-is, so every shape
+// below is something a server can actually send, and none may throw.
+assert.deepEqual(toList(null), []);
+assert.deepEqual(toList([1, 2]), [1, 2]); // pagination off -> bare array
+assert.deepEqual(toList({ count: 1, next: null, previous: null, results: [1] }), [1]);
+// The crash this guards: no `results` key -> [] , never undefined.
+assert.deepEqual(toList({ count: 0, next: null } as never), []);
+assert.deepEqual(toList({ results: undefined } as never), []);
+assert.deepEqual(toList(undefined as never), []);
+
+// --- theme tokens --------------------------------------------------------
+// A colour utility naming a token that does not exist in @theme is not an
+// error — Tailwind silently drops the class and the element renders
+// unstyled. The only way to catch a typo or a stale token is to diff the
+// set used in src against the set index.css defines.
+{
+  const css = readFileSync("src/index.css", "utf8");
+
+  // Every @theme token, minus the group prefix: --color-danger -> "danger",
+  // --text-body-md -> "body-md". Modifiers (--text-x--line-height) are skipped.
+  const defined = new Set(
+    [...css.matchAll(/^\s*--(?:color|text|font|radius|spacing)-([a-z0-9-]+):/gm)]
+      .map((m) => m[1])
+      .filter((name) => !name.includes("--")),
+  );
+
+  // Tailwind's own statics that these prefixes legitimately produce
+  // (border-b-2, text-center, bg-no-repeat, ...). Add to this list only for a
+  // real Tailwind utility — never to silence a token we were supposed to define.
+  const TAILWIND_STATIC = new Set([
+    "b", "b-2", "t", "y", "l-4", "black", "white", "current", "transparent",
+    "center", "left", "right", "none", "dashed", "no-repeat", "collapse", "sm",
+  ]);
+
+  const UTILITY =
+    /(?<![-\w])(?:bg|text|border|ring|fill|stroke|outline|divide|from|to|via|accent|caret|placeholder|shadow)-((?:on-)?[a-z][a-z0-9-]*)/g;
+
+  const unknown: string[] = [];
+  const used = new Set<string>();
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.tsx?$/.test(entry.name)) {
+        // Comments talk about "border-radius" and "Esc-to-close"; only real
+        // class strings should be checked.
+        const code = readFileSync(full, "utf8")
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .replace(/^\s*\/\/.*$/gm, "");
+        // Some components hand a raw var() to a third-party prop
+        // (react-loading-skeleton, react-toastify) instead of a class.
+        for (const [, token] of code.matchAll(/--color-([a-z0-9-]+)/g)) used.add(token);
+        for (const [, token] of code.matchAll(UTILITY)) {
+          // "l-primary" etc. come from matching mid-class (border-l-primary);
+          // strip one leading side/axis segment before giving up on a token.
+          const bare = token.replace(/^[btlrxy]-/, "");
+          if (defined.has(bare) || TAILWIND_STATIC.has(bare) || TAILWIND_STATIC.has(token)) {
+            used.add(bare);
+            continue;
+          }
+          unknown.push(`${token} (${full})`);
+        }
+      }
+    }
+  };
+  walk("src");
+
+  assert.deepEqual(unknown, [], "colour utilities reference tokens missing from @theme");
+
+  // The other direction: a token nothing references is dead weight. Delete it
+  // rather than leaving the next reader to guess which greys are load-bearing.
+  const colours = [...css.matchAll(/^\s*--color-([a-z0-9-]+): (#[a-f0-9]+);/gm)];
+  assert.deepEqual(
+    colours.map((m) => m[1]).filter((name) => !used.has(name)),
+    [],
+    "colour tokens defined in @theme but referenced nowhere in src",
+  );
+
+  // Two names for one hex is how the palette drifted in the first place.
+  // White is the one shared value: text-on-a-fill and the lightest surface are
+  // different axes that diverge the moment a dark theme lands.
+  const byHex = new Map<string, string[]>();
+  for (const [, name, hex] of colours) {
+    if (hex === "#ffffff") continue;
+    byHex.set(hex, [...(byHex.get(hex) ?? []), name]);
+  }
+  assert.deepEqual(
+    [...byHex].filter(([, names]) => names.length > 1),
+    [],
+    "two colour tokens share a hex — keep one",
+  );
+
+  // red = danger, yellow = warning, green = all ok.
+  for (const [token, hex] of [
+    ["danger", "#c62828"],
+    ["warning", "#f5b301"],
+    ["on-warning", "#1f1500"],
+    ["success", "#0f7a3d"],
+  ]) {
+    assert.ok(css.includes(`--color-${token}: ${hex};`), `--color-${token} moved`);
+  }
+}
 
 console.log("check: all assertions passed");

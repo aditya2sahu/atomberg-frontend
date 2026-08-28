@@ -1,8 +1,11 @@
 import { Card, DataTable, ProgressBar, type Column } from "../../ui";
-import { formatHours, formatNumber, formatPercent, type MachineUtilisation } from "./types";
-
-
-const LOW_UTILISATION = 60;
+import {
+  formatHours,
+  formatNumber,
+  formatPercent,
+  utilisationTone,
+  type MachineUtilisation,
+} from "./types";
 
 const COLUMNS: Column<MachineUtilisation>[] = [
   {
@@ -33,24 +36,26 @@ const COLUMNS: Column<MachineUtilisation>[] = [
   {
     key: "utilisation",
     header: "Utilisation",
-    render: (row) => (
+    render: (row) => {
+      // Red under 60, yellow under 85, green above — the bar carries the yellow,
+      // because yellow digits on white cannot be read.
+      const tone = utilisationTone(row.utilization_pct);
+
+      return (
       <div className="flex items-center gap-2 min-w-[8rem]">
-        <span
-          className={`font-data-mono w-12 ${
-            (row.utilization_pct ?? 100) < LOW_UTILISATION ? "text-error" : ""
-          }`}
-        >
+        <span className={`font-data-mono w-12 ${tone === "danger" ? "text-danger" : ""}`}>
           {formatPercent(row.utilization_pct)}
         </span>
         <ProgressBar
           percent={row.utilization_pct ?? 0}
-          tone={(row.utilization_pct ?? 100) < LOW_UTILISATION ? "error" : "success"}
+          tone={tone}
           height="h-1.5"
           className="w-16"
           label={`${row.machine_code} utilisation`}
         />
       </div>
-    ),
+      );
+    },
   },
   {
     key: "downtime",

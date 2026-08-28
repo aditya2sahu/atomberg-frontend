@@ -1,10 +1,10 @@
-export type ProgressTone = "primary" | "success" | "warning" | "error";
+export type ProgressTone = "primary" | "success" | "warning" | "danger";
 
 const FILL: Record<ProgressTone, string> = {
   primary: "bg-primary",
-  success: "bg-secondary",
-  warning: "bg-on-tertiary-fixed-variant",
-  error: "bg-error",
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-danger",
 };
 
 interface ProgressBarProps {

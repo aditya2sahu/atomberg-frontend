@@ -65,7 +65,7 @@ export function OrderDetail({ orderNo, fallback, skuDescription, onEdit, onClose
         {order.status_mismatch && (
           <p
             className="flex items-start gap-2 rounded border border-outline-variant
-                       bg-tertiary-fixed text-on-tertiary-fixed-variant p-3
+                       bg-warning/25 text-on-warning p-3
                        font-label-sm text-label-sm"
           >
             <Icon name="rule" className="text-[18px] shrink-0" />
@@ -107,7 +107,7 @@ export function OrderDetail({ orderNo, fallback, skuDescription, onEdit, onClose
 
         <dl className="grid grid-cols-2 gap-4">
           <Meta label="Projected Completion" value={formatFinish(order.projected_completion)} />
-          <Meta label="Due Date" value={order.due_date} tone={overdue ? "text-error" : undefined} />
+          <Meta label="Due Date" value={order.due_date} tone={overdue ? "text-danger" : undefined} />
           <Meta label="Machine" value={order.machine_code} />
           <Meta label="SKU" value={order.sku_code} />
         </dl>

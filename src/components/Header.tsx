@@ -24,7 +24,11 @@ export function Header() {
 
       {/* Always visible: hiding this below md left phone and small-tablet users
           with no way to move between the three screens at all. */}
-      <nav className="flex items-center h-16 min-w-0 overflow-x-auto">
+      {/* No overflow-x-auto: outside macOS the scrollbar is not an overlay, so it
+          ate height inside this fixed h-16 and showed a strip under the links.
+          ponytail: three short labels fit 320px with room to spare — if a fourth
+          nav item lands, drop the padding before reaching for scrolling again. */}
+      <nav className="flex items-center h-16 min-w-0">
         {NAV.map(({ to, label, short }) => (
           <NavLink
             key={to}

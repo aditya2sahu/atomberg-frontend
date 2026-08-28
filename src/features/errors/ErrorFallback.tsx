@@ -15,7 +15,7 @@ interface Props {
  */
 export function ErrorFallback({ error, traceId }: Props) {
   return (
-    <main className="min-h-screen flex items-center justify-center p-margin relative bg-background">
+    <main className="min-h-screen flex items-center justify-center p-margin relative bg-surface">
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none opacity-[0.03]"
@@ -32,18 +32,18 @@ export function ErrorFallback({ error, traceId }: Props) {
       >
         <div
           className="shrink-0 flex items-center justify-center w-24 h-24 md:w-32 md:h-32
-                     bg-error-container rounded-full border-2 border-error relative"
+                     bg-danger/10 rounded-full border-2 border-danger relative"
         >
-          <Icon name="warning" className="text-error text-[48px]" />
+          <Icon name="warning" className="text-danger text-[48px]" />
           <Icon
             name="build"
-            className="text-error absolute -bottom-2 -right-2 opacity-50 text-[32px]"
+            className="text-danger absolute -bottom-2 -right-2 opacity-50 text-[32px]"
           />
         </div>
 
         <div className="flex-grow text-center md:text-left flex flex-col gap-gutter min-w-0">
           <div>
-            <h1 className="font-data-mono text-data-mono text-error uppercase tracking-widest mb-1">
+            <h1 className="font-data-mono text-data-mono text-danger uppercase tracking-widest mb-1">
               Error Code 500
             </h1>
             <h2 className="text-display-lg text-on-surface mb-stack-gap">System Fault</h2>
@@ -61,7 +61,7 @@ export function ErrorFallback({ error, traceId }: Props) {
               TRACE_ID: <span className="text-primary">{traceId}</span>
             </div>
             <div className="break-words">
-              MESSAGE: <span className="text-error">{error.message || "Unknown error"}</span>
+              MESSAGE: <span className="text-danger">{error.message || "Unknown error"}</span>
             </div>
           </dl>
 

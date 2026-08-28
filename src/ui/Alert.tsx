@@ -5,8 +5,8 @@ export function Alert({ message, onRetry }: { message: string; onRetry?: () => v
   return (
     <div
       role="alert"
-      className="flex items-center gap-2 rounded border border-error bg-error-container
-                 px-3 py-2 text-on-error-container text-body-md"
+      className="flex items-center gap-2 rounded border border-danger bg-danger/10
+                 px-3 py-2 text-danger text-body-md"
     >
       <Icon name="error" className="text-[18px]" />
       <span className="flex-1">{message}</span>

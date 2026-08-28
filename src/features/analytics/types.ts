@@ -1,3 +1,4 @@
+import type { ProgressTone } from "../../ui";
 
 export interface DowntimeReasonRow {
   reason_code: string;
@@ -44,6 +45,20 @@ export interface DateRange {
   from: string;
   to: string;
 }
+
+/**
+ * The utilisation traffic light. Lives here, not in the table, so the number
+ * and the bar beside it can never disagree about what counts as "behind".
+ */
+export const LOW_UTILISATION = 60;
+export const TARGET_UTILISATION = 85;
+
+export const utilisationTone = (pct: number | null): ProgressTone =>
+  pct == null || pct >= TARGET_UTILISATION
+    ? "success"
+    : pct < LOW_UTILISATION
+      ? "danger"
+      : "warning";
 
 export const formatNumber = (value: number | null | undefined) =>
   value == null ? "—" : value.toLocaleString();

@@ -19,12 +19,12 @@ export default function NotFoundPage() {
       >
         <div
           className="mb-8 relative flex items-center justify-center w-32 h-32
-                     bg-error-container rounded-full border border-outline-variant"
+                     bg-danger/10 rounded-full border border-outline-variant"
         >
-          <Icon name="warning" className="text-[64px] text-error" />
+          <Icon name="warning" className="text-[64px] text-danger" />
           <div
             className="absolute w-full h-full rounded-full scale-125 pointer-events-none
-                       border-2 border-dashed border-error opacity-50
+                       border-2 border-dashed border-danger opacity-50
                        motion-safe:animate-[spin_10s_linear_infinite]"
           />
         </div>
@@ -32,7 +32,7 @@ export default function NotFoundPage() {
         <h1 className="text-display-lg text-primary mb-4 tracking-tight">404</h1>
         <div className="w-16 h-1 bg-outline-variant mb-6 rounded-full" />
 
-        <h2 className="font-headline-md text-headline-md text-on-background mb-3">
+        <h2 className="font-headline-md text-headline-md text-on-surface mb-3">
           System Resource Not Located
         </h2>
         <p className="text-body-lg text-on-surface-variant mb-10 max-w-lg">
@@ -69,13 +69,13 @@ export default function NotFoundPage() {
             <div>
               <dt className="font-label-sm text-label-sm text-on-surface-variant">Requested path</dt>
               {/* The real path, so a broken link can actually be reported. */}
-              <dd className="font-data-mono text-data-mono text-on-background break-all">
+              <dd className="font-data-mono text-data-mono text-on-surface break-all">
                 {window.location.pathname}
               </dd>
             </div>
             <div>
               <dt className="font-label-sm text-label-sm text-on-surface-variant">Snapshot time</dt>
-              <dd className="font-data-mono text-data-mono text-on-background">
+              <dd className="font-data-mono text-data-mono text-on-surface">
                 {now().toISOString().slice(0, 16).replace("T", " ")}
               </dd>
             </div>

@@ -27,7 +27,7 @@ export const STATUS_STYLE: Record<OrderStatus, StatusStyle> = {
   in_progress: { label: "In Progress", tone: "success", dot: true },
   on_hold:     { label: "On Hold",     tone: "warning", icon: "pause_circle" },
   completed:   { label: "Completed",   tone: "neutral", icon: "check_circle" },
-  cancelled:   { label: "Cancelled",   tone: "error",   icon: "cancel" },
+  cancelled:   { label: "Cancelled",   tone: "danger",   icon: "cancel" },
 };
 
 const TERMINAL_STATUSES: OrderStatus[] = ["completed", "cancelled"];
@@ -47,7 +47,7 @@ interface PriorityStyle {
 export const PRIORITY_STYLE: Record<OrderPriority, PriorityStyle> = {
   low:    { label: "Low",    className: "text-on-surface-variant" },
   normal: { label: "Normal", className: "text-on-surface-variant" },
-  high:   { label: "High",   className: "text-error", icon: "priority_high" },
+  high:   { label: "High",   className: "text-danger", icon: "priority_high" },
 };
 
 export const STATUS_OPTIONS = ORDER_STATUSES.map((value) => ({
