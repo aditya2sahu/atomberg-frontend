@@ -21,7 +21,7 @@ services:
     build:
       context: .
       args:
-        VITE_API_URL: ${API_URL:-http://localhost:8002}
+        VITE_API_URL: ${API_URL:-http://localhost:8000}
     image: atomberg-frontend:latest
     container_name: atomberg-frontend
     ports:
